@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediClaim AI - Insurance Claims Platform{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- FontAwesome for Dashboard Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Glassmorphism Background Blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <span class="logo-text">MediClaim AI</span>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="{% if request.path == '/dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('dashboard') }}">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="{% if request.path == '/upload' %}active{% endif %}">
+                    <a href="{{ url_for('upload') }}">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Upload Claim</span>
+                    </a>
+                </li>
+                <li class="{% if request.path == '/history' %}active{% endif %}">
+                    <a href="{{ url_for('history') }}">
+                        <i class="fa-solid fa-clock-history"></i>
+                        <span>Claims History</span>
+                    </a>
+                </li>
+                <li class="{% if request.path.startswith('/chatbot') %}active{% endif %}">
+                    <a href="{{ url_for('chatbot') }}">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>AI Chatbot</span>
+                    </a>
+                </li>
+                <li class="{% if request.path == '/reports' %}active{% endif %}">
+                    <a href="{{ url_for('reports') }}">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Audit Reports</span>
+                    </a>
+                </li>
+                <li class="{% if request.path == '/settings' %}active{% endif %}">
+                    <a href="{{ url_for('settings') }}">
+                        <i class="fa-solid fa-gears"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                {% if session.get('user_name') %}
+                <div class="user-profile mb-3">
+                    <div class="avatar">
+                        {{ session['user_name'][0] | upper }}
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">{{ session['user_name'] }}</span>
+                        <span class="user-role">{{ session['user_role'] }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger w-100 btn-sm rounded-3">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                </a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Flash Message Toast/Alerts -->
+            <div class="container-fluid p-0">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show glass-panel shadow-sm border-0 mb-4" role="alert" style="background: rgba(255,255,255,0.9); border-left: 4px solid var(--{% if category == 'success' %}success{% elif category == 'danger' or category == 'error' %}danger{% else %}primary{% endif %}) !important;">
+                        <div class="d-flex align-items-center gap-2">
+                            {% if category == 'success' %}
+                            <i class="fa-solid fa-circle-check text-success fs-5"></i>
+                            {% elif category == 'danger' or category == 'error' %}
+                            <i class="fa-solid fa-circle-xmark text-danger fs-5"></i>
+                            {% else %}
+                            <i class="fa-solid fa-circle-info text-primary fs-5"></i>
+                            {% endif %}
+                            <div class="text-dark">{{ message }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+            </div>
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>Claims Investigation Dashboard</h1>
+            <p>Welcome back, {{ session['user_name'] }} | Real-time Healthcare Fraud Intelligence</p>
+        </div>
+        <div>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary d-flex align-items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-plus"></i> Upload New Claim
+            </a>
+        </div>
+    </div>
+
+    <!-- API configuration warning -->
+    {% if not api_configured %}
+    <div class="alert alert-warning border-0 glass-panel mb-4 shadow-sm" style="border-left: 4px solid var(--warning) !important;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-warning fs-5"></i>
+                <div>
+                    <strong class="text-dark">Gemini API Key Missing:</strong> 
+                    <span class="text-secondary">The platform is currently operating in offline demonstration mode. To unlock live generative AI OCR extraction and claim reasoning, add your API key.</span>
+                </div>
+            </div>
+            <a href="{{ url_for('settings') }}" class="btn btn-warning btn-sm fw-semibold rounded-3 px-3">Configure API Key</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Metrics Cards Grid -->
+    <div class="metrics-grid">
+        <!-- Total Claims -->
+        <div class="metric-card glass-panel">
+            <div class="metric-header">
+                <span>Total Cognitive Audits</span>
+                <div class="metric-icon" style="background: rgba(2, 132, 199, 0.1); color: var(--primary);">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+            </div>
+            <div class="metric-value text-dark">{{ total_claims }}</div>
+            <div class="metric-trend text-primary">
+                <i class="fa-solid fa-clock"></i> Cumulative uploads
+            </div>
+        </div>
+
+        <!-- Approved Claims -->
+        <div class="metric-card glass-panel">
+            <div class="metric-header">
+                <span>AI Cleared Settlements</span>
+                <div class="metric-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
+                    <i class="fa-solid fa-shield-check"></i>
+                </div>
+            </div>
+            <div class="metric-value text-success">{{ approved_claims }}</div>
+            <div class="metric-trend text-success">
+                <i class="fa-solid fa-circle-check"></i> Verified compliant
+            </div>
+        </div>
+
+        <!-- Suspicious Claims -->
+        <div class="metric-card glass-panel">
+            <div class="metric-header">
+                <span>Cognitive Review Flags</span>
+                <div class="metric-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--warning);">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            <div class="metric-value text-warning {% if suspicious_claims > 0 %}pulse-badge-warning{% endif %}" style="display: inline-block; border-radius: 8px; padding: 0 4px;">{{ suspicious_claims }}</div>
+            <div class="metric-trend text-warning">
+                <i class="fa-solid fa-user-lock"></i> Human-in-the-loop queue
+            </div>
+        </div>
+
+        <!-- Rejected Claims -->
+        <div class="metric-card glass-panel">
+            <div class="metric-header">
+                <span>Neural Anomalies</span>
+                <div class="metric-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
+                    <i class="fa-solid fa-ban"></i>
+                </div>
+            </div>
+            <div class="metric-value text-danger">{{ rejected_claims }}</div>
+            <div class="metric-trend text-danger">
+                <i class="fa-solid fa-shield-virus"></i> High risk patterns
+            </div>
+        </div>
+
+        <!-- Avg Fraud Score -->
+        <div class="metric-card glass-panel">
+            <div class="metric-header">
+                <span>Bayesian Fraud Index</span>
+                <div class="metric-icon" style="background: rgba(15, 23, 42, 0.05); color: var(--text-main);">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+            </div>
+            <div class="metric-value text-dark">{{ avg_fraud_prob }}%</div>
+            <div class="metric-trend text-secondary">
+                <i class="fa-solid fa-chart-line"></i> Mean probability
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Recent Claims Table -->
+    <div class="glass-panel p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold m-0"><i class="fa-solid fa-list-check text-primary me-2"></i>Recent Investigations</h5>
+            <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-sm rounded-3">View All Claims</a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table custom-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Patient Name</th>
+                        <th>Medical Center</th>
+                        <th>Treatment</th>
+                        <th>Billed Amount</th>
+                        <th>Claim Date</th>
+                        <th>Fraud Score</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in recent_claims %}
+                    <tr>
+                        <td class="fw-semibold">#{{ claim.claim_id }}</td>
+                        <td class="fw-semibold">{{ claim.patient_name }}</td>
+                        <td>{{ claim.hospital }}</td>
+                        <td><span class="badge bg-light text-dark border p-2 rounded-3" style="font-size: 13px;">{{ claim.treatment }}</span></td>
+                        <td class="fw-bold">₹{{ "{:,.2f}".format(claim.amount) }}</td>
+                        <td>{{ claim.date }}</td>
+                        <td>
+                            {% if claim.fraud_score >= 70 %}
+                            <span class="badge bg-danger-subtle text-danger p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (High)</span>
+                            {% elif claim.fraud_score >= 35 %}
+                            <span class="badge bg-warning-subtle text-warning p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (Medium)</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (Low)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if claim.status == 'Approved' %}
+                            <span class="status-badge badge-approved">Approved</span>
+                            {% elif claim.status == 'Rejected' %}
+                            <span class="status-badge badge-rejected">Rejected</span>
+                            {% else %}
+                            <span class="status-badge badge-review">Review Required</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('analysis_detail', claim_id=claim.claim_id) }}" class="btn btn-primary btn-sm rounded-3 px-3 py-1.5" style="font-size: 13px;">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i> Audit
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-inbox fs-2 mb-3"></i>
+                            <p class="m-0">No claim requests uploaded yet. Start by uploading a medical bill invoice.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+

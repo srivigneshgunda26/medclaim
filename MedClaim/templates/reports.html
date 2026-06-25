@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Reports Download - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>AI Claims Audit Reports</h1>
+            <p>Download comprehensive PDF investigation dossiers for claims submitted to the system.</p>
+        </div>
+    </div>
+
+    <!-- Reports Table Card -->
+    <div class="glass-panel p-4 mb-4">
+        <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-file-invoice-dollar text-primary me-2"></i>Investigation Dossier Database</h5>
+        
+        <div class="table-responsive">
+            <table class="table custom-table table-hover">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Report ID</th>
+                        <th>Patient Name</th>
+                        <th>Medical Center</th>
+                        <th>Billed Cost</th>
+                        <th>Fraud Score</th>
+                        <th>AI Recommendation</th>
+                        <th>AI Investigation Summary</th>
+                        <th class="text-end" style="width: 180px;">Report Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr>
+                        <td class="fw-semibold text-secondary">#REP-{{ claim.claim_id }}</td>
+                        <td class="fw-bold text-dark">{{ claim.patient_name }}</td>
+                        <td>{{ claim.hospital }}</td>
+                        <td class="fw-bold">₹{{ "{:,.2f}".format(claim.amount) }}</td>
+                        <td>
+                            {% if claim.fraud_score >= 70 %}
+                            <span class="badge bg-danger-subtle text-danger p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (High)</span>
+                            {% elif claim.fraud_score >= 35 %}
+                            <span class="badge bg-warning-subtle text-warning p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (Medium)</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (Low)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if claim.recommendation == 'APPROVE' %}
+                            <span class="status-badge badge-approved">Approve</span>
+                            {% elif claim.recommendation == 'REJECT' %}
+                            <span class="status-badge badge-rejected">Reject</span>
+                            {% else %}
+                            <span class="status-badge badge-review">Review Req.</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-secondary text-truncate" style="max-width: 250px;">
+                            {{ claim.ai_reason }}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('download_report', claim_id=claim.claim_id) }}" class="btn btn-primary btn-sm rounded-3 px-3 d-inline-flex align-items-center gap-1.5" style="font-size: 13px;">
+                                <i class="fa-solid fa-file-pdf"></i> Download PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-folder-open fs-2 mb-3"></i>
+                            <p class="m-0">No reports generated yet. Upload and analyze claims to create investigation reports.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>Platform Settings & Credentials</h1>
+            <p>Configure your Gemini API key credentials and review regional hospital charge reference benchmarks.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <!-- Treatment Reference Costs Database -->
+        <div class="col-lg-8">
+            <div class="glass-panel p-4">
+                <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-chart-line text-primary me-2"></i>Cost Reference Schedule</h5>
+                <p class="text-secondary small mb-4">Standard pricing schedules used by the AI Fraud Engine to flag treatment pricing inflation (values in INR).</p>
+
+                <div class="table-responsive border rounded-3 bg-white" style="max-height: 480px; overflow-y: auto;">
+                    <table class="table custom-table table-sm m-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th>Medical Procedure</th>
+                                <th class="text-end">Average Price (INR)</th>
+                                <th class="text-end">Normal Cost Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold text-dark">Heart Surgery</td>
+                                <td class="text-end text-primary fw-bold">₹2,50,000</td>
+                                <td class="text-end text-secondary">₹1,50,000 - ₹4,50,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Knee Replacement</td>
+                                <td class="text-end text-primary fw-bold">₹2,00,000</td>
+                                <td class="text-end text-secondary">₹1,50,000 - ₹3,00,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Angioplasty</td>
+                                <td class="text-end text-primary fw-bold">₹1,50,000</td>
+                                <td class="text-end text-secondary">₹1,00,000 - ₹2,50,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Maternity / C-Section</td>
+                                <td class="text-end text-primary fw-bold">₹80,000</td>
+                                <td class="text-end text-secondary">₹50,000 - ₹1,20,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Kidney Stone Removal</td>
+                                <td class="text-end text-primary fw-bold">₹75,000</td>
+                                <td class="text-end text-secondary">₹50,000 - ₹1,10,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Gallbladder Removal</td>
+                                <td class="text-end text-primary fw-bold">₹60,000</td>
+                                <td class="text-end text-secondary">₹40,000 - ₹90,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Appendectomy</td>
+                                <td class="text-end text-primary fw-bold">₹50,000</td>
+                                <td class="text-end text-secondary">₹35,000 - ₹80,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Pneumonia</td>
+                                <td class="text-end text-primary fw-bold">₹45,000</td>
+                                <td class="text-end text-secondary">₹25,000 - ₹80,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Cataract Surgery</td>
+                                <td class="text-end text-primary fw-bold">₹30,000</td>
+                                <td class="text-end text-secondary">₹15,000 - ₹50,000</td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold text-dark">Fever / Malaria</td>
+                                <td class="text-end text-primary fw-bold">₹15,000</td>
+                                <td class="text-end text-secondary">₹5,000 - ₹25,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

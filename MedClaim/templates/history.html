@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Claims History Log - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>Claims Investigation History</h1>
+            <p>Search, filter, and audit all historical claims submitted to the system.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary d-flex align-items-center gap-2">
+                <i class="fa-solid fa-plus"></i> Upload New Claim
+            </a>
+        </div>
+    </div>
+
+    <!-- Search and Filters Panel -->
+    <div class="glass-panel p-4 mb-4">
+        <form action="{{ url_for('history') }}" method="GET" class="row g-3">
+            <!-- Search -->
+            <div class="col-md-5">
+                <label for="search" class="form-label fw-semibold text-secondary small">SEARCH TERM</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 border-secondary-subtle"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="search" id="search" class="form-control border-start-0 border-secondary-subtle" placeholder="Search patient name, hospital, treatment..." value="{{ search }}">
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-3">
+                <label for="status" class="form-label fw-semibold text-secondary small">STATUS FILTER</label>
+                <select name="status" id="status" class="form-select border-secondary-subtle">
+                    <option value="">-- All Statuses --</option>
+                    <option value="Approved" {% if status_filter == 'Approved' %}selected{% endif %}>Approved</option>
+                    <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    <option value="Review Required" {% if status_filter == 'Review Required' %}selected{% endif %}>Review Required</option>
+                </select>
+            </div>
+
+            <!-- Risk Filter -->
+            <div class="col-md-2">
+                <label for="risk" class="form-label fw-semibold text-secondary small">RISK LEVEL</label>
+                <select name="risk" id="risk" class="form-select border-secondary-subtle">
+                    <option value="">-- All Risks --</option>
+                    <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High (>=70%)</option>
+                    <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium (35-69%)</option>
+                    <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low (<35%)</option>
+                </select>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-semibold">
+                    Apply Filter
+                </button>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-secondary py-2 rounded-3" title="Clear Filters">
+                    <i class="fa-solid fa-rotate"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- History Table -->
+    <div class="glass-panel p-4 mb-4">
+        <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-list-check text-primary me-2"></i>Audited Claims Log</h5>
+        
+        <div class="table-responsive">
+            <table class="table custom-table table-hover">
+                <thead>
+                    <tr>
+                        <th style="width: 90px;">Claim ID</th>
+                        <th>Patient Name</th>
+                        <th>Hospital</th>
+                        <th>Treatment Type</th>
+                        <th>Billed Amount</th>
+                        <th>Claim Date</th>
+                        <th>Fraud Score</th>
+                        <th>Audit Status</th>
+                        <th class="text-end" style="width: 150px;">Audit Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr>
+                        <td class="fw-semibold">#{{ claim.claim_id }}</td>
+                        <td class="fw-bold text-dark">{{ claim.patient_name }}</td>
+                        <td>{{ claim.hospital }}</td>
+                        <td><span class="badge bg-light text-dark border p-2 rounded-3" style="font-size: 13px;">{{ claim.treatment }}</span></td>
+                        <td class="fw-bold text-primary">₹{{ "{:,.2f}".format(claim.amount) }}</td>
+                        <td>{{ claim.date }}</td>
+                        <td>
+                            {% if claim.fraud_score >= 70 %}
+                            <span class="badge bg-danger-subtle text-danger p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (High)</span>
+                            {% elif claim.fraud_score >= 35 %}
+                            <span class="badge bg-warning-subtle text-warning p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (Medium)</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success p-2" style="font-size: 13px;">{{ claim.fraud_score }}% (Low)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if claim.status == 'Approved' %}
+                            <span class="status-badge badge-approved">Approved</span>
+                            {% elif claim.status == 'Rejected' %}
+                            <span class="status-badge badge-rejected">Rejected</span>
+                            {% else %}
+                            <span class="status-badge badge-review">Review Required</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a href="{{ url_for('analysis_detail', claim_id=claim.claim_id) }}" class="btn btn-primary btn-sm rounded-3 px-3 py-1.5" style="font-size: 13px;">
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i> Audit
+                                </a>
+                                <a href="{{ url_for('chatbot', claim_id=claim.claim_id) }}" class="btn btn-outline-primary btn-sm rounded-3" title="Discuss with Chatbot">
+                                    <i class="fa-solid fa-comment-dots"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-inbox fs-2 mb-3"></i>
+                            <p class="m-0">No matching claims found in the historical logs.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

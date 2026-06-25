@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Investigation Chatbot - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>AI Claims Investigation Assistant</h1>
+            <p>Converse with MediClaim AI about claim data, billing guidelines, or specific invoice risk factors.</p>
+        </div>
+        <div>
+            <button id="clearChatBtn" class="btn btn-outline-secondary rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-eraser"></i> Clear Conversation
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Context Selector -->
+        <div class="col-lg-4 col-md-5">
+            <div class="glass-panel p-4 h-100">
+                <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-crosshairs text-primary me-2"></i>Investigation Context</h5>
+                <p class="text-secondary small mb-4">Select a claim below to feed its raw line-items and fraud analysis into the chatbot's active context.</p>
+
+                <div class="mb-4">
+                    <label for="claimSelector" class="form-label fw-semibold text-secondary small">ACTIVE CLAIM AUDIT FILE</label>
+                    <select id="claimSelector" class="form-select rounded-3 py-2.5" onchange="changeClaimContext(this.value)">
+                        <option value="">-- General Investigation (No Context) --</option>
+                        {% for claim in claims %}
+                        <option value="{{ claim.claim_id }}" {% if active_claim and active_claim.claim_id == claim.claim_id %}selected{% endif %}>
+                            #{{ claim.claim_id }} - {{ claim.patient_name }} (₹{{ "{:,.0f}".format(claim.amount) }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {% if active_claim %}
+                <!-- Context Summary Box -->
+                <div class="card border border-light-subtle rounded-3 p-3 bg-light">
+                    <h6 class="fw-bold text-dark mb-3">Context Summary</h6>
+                    
+                    <div class="d-flex flex-column gap-2.5 text-secondary small">
+                        <div class="d-flex justify-content-between border-bottom pb-2">
+                            <span>Patient Name:</span>
+                            <strong class="text-dark">{{ active_claim.patient_name }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between border-bottom pb-2">
+                            <span>Hospital:</span>
+                            <strong class="text-dark">{{ active_claim.hospital }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between border-bottom pb-2">
+                            <span>Treatment:</span>
+                            <strong class="text-dark">{{ active_claim.treatment }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between border-bottom pb-2">
+                            <span>Billed Amount:</span>
+                            <strong class="text-dark">₹{{ "{:,.2f}".format(active_claim.amount) }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Fraud Prob:</span>
+                            <strong class="text-danger">{{ active_claim.fraud_score }}%</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('analysis_detail', claim_id=active_claim.claim_id) }}" class="btn btn-primary btn-sm w-100 rounded-3">
+                            <i class="fa-solid fa-magnifying-glass me-1"></i> View Full Audit Report
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5 border border-dashed rounded-3 text-muted">
+                    <i class="fa-solid fa-file-invoice-dollar fs-3 mb-2 opacity-50"></i>
+                    <p class="small m-0 px-3">No active claim selected. Conversing in General Assistant mode.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Chat Window -->
+        <div class="col-lg-8 col-md-7">
+            <div class="glass-panel p-0 overflow-hidden d-flex flex-column" style="height: 550px;">
+                <!-- Chat Window Header -->
+                <div class="chat-header p-3 d-flex align-items-center justify-content-between" style="border-radius: 0;">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="avatar" style="width: 38px; height: 38px; background: white; color: var(--primary);">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold fs-6">MediClaim AI Agent</div>
+                            <div class="small" style="font-size: 11px; opacity: 0.85;">
+                                {% if active_claim %}
+                                Context: Claim #{{ active_claim.claim_id }} for {{ active_claim.patient_name }}
+                                {% else %}
+                                General Healthcare Fraud Assistant
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Scroll Area -->
+                <div class="chat-messages p-4 flex-grow-1" id="chatMessages" style="background: #fafbfc;">
+                    <!-- Initial Welcome Message -->
+                    {% if active_claim %}
+                    <div class="chat-bubble model">
+                        Hello! I am initialized with the context of claim <strong>#{{ active_claim.claim_id }}</strong> for <strong>{{ active_claim.patient_name }}</strong>. I can explain specific duplicate billing flags, cost range variances, or medical necessity warnings in this file. Ask me anything!
+                    </div>
+                    {% else %}
+                    <div class="chat-bubble model">
+                        Hello! I am MediClaim AI, your intelligent insurance audit companion. You can ask me general questions about billing codes, normal surgical cost estimates, common fraud signals, or select a claim file on the left to start a forensic review.
+                    </div>
+                    {% endif %}
+
+                    <!-- History -->
+                    {% for msg in history %}
+                    <div class="chat-bubble {{ 'user' if msg.role == 'user' else 'model' }}">
+                        {{ msg.content | safe }}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Chat Input Form -->
+                {% if active_claim %}
+                <input type="hidden" id="activeClaimId" value="{{ active_claim.claim_id }}">
+                {% else %}
+                <input type="hidden" id="activeClaimId" value="">
+                {% endif %}
+
+                <form id="chatForm" class="chat-input-area p-3 bg-white border-top">
+                    <input type="text" id="chatInput" class="chat-input py-2.5 px-3 fs-6" placeholder="Type your inquiry here (e.g. 'Is the room rent justified?', 'Summarize key risks')..." required>
+                    <button type="submit" class="btn btn-primary d-flex align-items-center justify-content-center rounded-3" style="width: 48px; height: 48px; padding: 0;">
+                        <i class="fa-solid fa-paper-plane fs-5"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeClaimContext(claimId) {
+        if (claimId) {
+            window.location.href = `/chatbot/${claimId}`;
+        } else {
+            window.location.href = '/chatbot';
+        }
+    }
+</script>
+{% endblock %}

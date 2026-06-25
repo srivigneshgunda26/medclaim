@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block title %}Claim Audit #{{ claim.claim_id }} - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header mb-4">
+        <div class="page-title">
+            <h1 class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-file-shield text-primary"></i> 
+                Audit Report: Claim #{{ claim.claim_id }}
+            </h1>
+            <p>Submitted: {{ claim.created_at }} | Audited via Gemini AI Core</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('download_report', claim_id=claim.claim_id) }}" class="btn btn-primary d-flex align-items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i> Download PDF Report
+            </a>
+            <a href="{{ url_for('history') }}" class="btn btn-outline-secondary rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-clock-history"></i> Claims History
+            </a>
+        </div>
+    </div>
+
+    <!-- Recommendation Alert Panel -->
+    {% if claim.status == 'Approved' %}
+    <div class="alert alert-success border-0 glass-panel p-4 mb-4 shadow-sm" style="border-left: 6px solid var(--success) !important;">
+        <div class="d-flex align-items-start gap-3">
+            <div class="rounded-3 bg-success-subtle text-success p-3 fs-3" style="line-height: 1;">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div>
+                <h4 class="alert-heading fw-bold mb-1">Claim Cleared - Autopass Recommended</h4>
+                <p class="mb-2 text-secondary">The claim has been audited against regional schedules, medical necessity parameters, and historical patterns. No active risk flags were detected.</p>
+                <div class="badge bg-success px-3 py-1.5 status-badge rounded-pill fw-semibold">Decision: {{ claim.status }}</div>
+            </div>
+        </div>
+    </div>
+    {% elif claim.status == 'Rejected' %}
+    <div class="alert alert-danger border-0 glass-panel p-4 mb-4 shadow-sm pulse-badge" style="border-left: 6px solid var(--danger) !important; animation-duration: 3s;">
+        <div class="d-flex align-items-start gap-3">
+            <div class="rounded-3 bg-danger-subtle text-danger p-3 fs-3" style="line-height: 1;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h4 class="alert-heading fw-bold mb-1">Claim Rejected - Strong Fraud Indicator</h4>
+                <p class="mb-2 text-secondary">Gemini has identified severe billing discrepancies, clinical inflation, or duplicate billing items. Automated decline recommended.</p>
+                <div class="badge bg-danger px-3 py-1.5 status-badge rounded-pill fw-semibold">Decision: {{ claim.status }}</div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning border-0 glass-panel p-4 mb-4 shadow-sm pulse-badge-warning" style="border-left: 6px solid var(--warning) !important; animation-duration: 3s;">
+        <div class="d-flex align-items-start gap-3">
+            <div class="rounded-3 bg-warning-subtle text-warning p-3 fs-3" style="line-height: 1;">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+                <h4 class="alert-heading fw-bold mb-1">Manual Review Required</h4>
+                <p class="mb-2 text-secondary">The claim has minor anomalies, inflated costs, or duplicate entries. Claims investigator review recommended before settling.</p>
+                <div class="badge bg-warning px-3 py-1.5 status-badge text-dark rounded-pill fw-semibold">Decision: Review Required</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Core Details Grid -->
+    <div class="row g-4">
+        
+        <!-- Left: Extracted Invoice Data -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100">
+                <h5 class="fw-bold mb-4 border-bottom pb-2 text-dark">
+                    <i class="fa-solid fa-file-invoice text-primary me-2"></i>Extracted Invoice Data
+                </h5>
+                
+                <!-- Patient & Hospital Details -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Patient Name</label>
+                        <div class="fw-bold text-dark fs-5">{{ extracted.patient_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Hospital / Medical Center</label>
+                        <div class="fw-bold text-dark fs-5">{{ extracted.hospital_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Treatment / Procedure</label>
+                        <div class="fw-bold text-dark"><span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-3 fs-6">{{ extracted.treatment_name }}</span></div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Attending Doctor</label>
+                        <div class="fw-bold text-dark fs-5">{{ extracted.doctor_name }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Admission Date</label>
+                        <div class="fw-bold text-dark">{{ extracted.admission_date or 'N/A' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Discharge Date</label>
+                        <div class="fw-bold text-dark">{{ extracted.discharge_date or 'N/A' }}</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted fs-7 text-uppercase fw-semibold mb-1">Medicine Details Summary</label>
+                        <div class="p-3 bg-light rounded-3 text-secondary" style="font-size: 14px;">{{ extracted.medicine_details or 'No specific medicines parsed.' }}</div>
+                    </div>
+                </div>
+
+                <!-- Itemized Cost Summary Table -->
+                <h6 class="fw-bold text-dark mb-3">Itemized Billing Table</h6>
+                <div class="table-responsive border rounded-3 bg-white">
+                    <table class="table custom-table table-sm m-0">
+                        <thead>
+                            <tr class="table-light">
+                                <th>Item Details</th>
+                                <th class="text-end">Unit Cost</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in extracted.billing_items %}
+                            <tr>
+                                <td class="fw-semibold text-secondary">{{ item.item }}</td>
+                                <td class="text-end">₹{{ "{:,.2f}".format(item.charge) }}</td>
+                                <td class="text-center text-secondary">{{ item.quantity }}</td>
+                                <td class="text-end fw-bold">₹{{ "{:,.2f}".format(item.charge * item.quantity) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No items extracted.</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="table-light border-top border-secondary-subtle">
+                                <td colspan="3" class="fw-bold text-dark text-end">Total Extracted Bill:</td>
+                                <td class="fw-bold text-primary text-end fs-5">₹{{ "{:,.2f}".format(claim.amount) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: AI Fraud Investigation -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-4 h-100">
+                <h5 class="fw-bold mb-4 border-bottom pb-2 text-dark">
+                    <i class="fa-solid fa-mask text-primary me-2"></i>AI Fraud Auditing
+                </h5>
+
+                <!-- Fraud Probability Score Card -->
+                <div class="row align-items-center bg-light rounded-4 p-4 mb-4 border border-secondary-subtle mx-0">
+                    <div class="col-md-7 text-start">
+                        <h6 class="fw-bold text-dark mb-1">Fraud Probability Index</h6>
+                        <p class="text-secondary small mb-3">Evaluated by analyzing coding standards, cost variations, and claims frequency patterns.</p>
+                        
+                        <div class="d-flex align-items-center gap-2">
+                            {% if claim.fraud_score >= 70 %}
+                            <span class="badge bg-danger px-3 py-2 rounded-3 fs-6">HIGH RISK FLAG</span>
+                            {% elif claim.fraud_score >= 35 %}
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-3 fs-6">MEDIUM RISK SUSPICION</span>
+                            {% else %}
+                            <span class="badge bg-success px-3 py-2 rounded-3 fs-6">LOW RISK CLEARANCE</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <div class="position-relative d-inline-block">
+                            <!-- Circular Progress Indicator -->
+                            <div class="d-flex align-items-center justify-content-center border border-4 rounded-circle border-primary" style="width: 110px; height: 110px; border-color: {% if claim.fraud_score >= 70 %}var(--danger){% elif claim.fraud_score >= 35 %}var(--warning){% else %}var(--success){% endif %} !important; background: white;">
+                                <div class="text-center">
+                                    <span class="fs-2 fw-bold text-dark">{{ claim.fraud_score }}</span><span class="fw-bold text-secondary">%</span>
+                                    <div class="text-muted small" style="font-size: 10px; text-transform: uppercase;">Probability</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audit Checks List -->
+                <h6 class="fw-bold text-dark mb-3">Core Investigation Checks</h6>
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <!-- Duplicate Billing -->
+                    <div class="card border border-light-subtle rounded-3 p-3 bg-white">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="fw-bold text-dark" style="font-size: 14px;"><i class="fa-solid fa-copy text-primary me-2"></i>Duplicate Billing Detection</span>
+                            {% if 'Duplicate Found: YES' in analysis.duplicate_check %}
+                            <span class="badge bg-danger-subtle text-danger">FLAGGED</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success">PASSED</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-secondary small">{{ analysis.duplicate_check.split('Reason: ')[1] if 'Reason: ' in analysis.duplicate_check else analysis.duplicate_check }}</div>
+                    </div>
+
+                    <!-- Treatment Cost -->
+                    <div class="card border border-light-subtle rounded-3 p-3 bg-white">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="fw-bold text-dark" style="font-size: 14px;"><i class="fa-solid fa-indian-rupee-sign text-primary me-2"></i>Treatment Cost Range Review</span>
+                            {% if 'Risk: Critical' in analysis.cost_check or 'Risk: High' in analysis.cost_check %}
+                            <span class="badge bg-danger-subtle text-danger">INFLATED</span>
+                            {% elif 'Risk: Medium' in analysis.cost_check %}
+                            <span class="badge bg-warning-subtle text-warning">HIGH COST</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success">NORMAL</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-secondary small">{{ analysis.cost_check }}</div>
+                    </div>
+
+                    <!-- Medical Necessity -->
+                    <div class="card border border-light-subtle rounded-3 p-3 bg-white">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="fw-bold text-dark" style="font-size: 14px;"><i class="fa-solid fa-stethoscope text-primary me-2"></i>Medical Necessity Validation</span>
+                            {% if 'Suspicious: YES' in analysis.necessity_check %}
+                            <span class="badge bg-danger-subtle text-danger">SUSPICIOUS</span>
+                            {% else %}
+                            <span class="badge bg-success-subtle text-success">JUSTIFIED</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-secondary small">{{ analysis.necessity_check.split('Reason: ')[1] if 'Reason: ' in analysis.necessity_check else analysis.necessity_check }}</div>
+                    </div>
+
+                    <!-- Fraud Pattern Learning -->
+                    <div class="card border border-light-subtle rounded-3 p-3 bg-white">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="fw-bold text-dark" style="font-size: 14px;"><i class="fa-solid fa-brain text-primary me-2"></i>Fraud Pattern Learning Alert</span>
+                            {% if 'No historical' in analysis.historical_warnings or 'No similar' in analysis.historical_warnings %}
+                            <span class="badge bg-success-subtle text-success">NO PATTERN</span>
+                            {% else %}
+                            <span class="badge bg-warning-subtle text-warning">PATTERN TRIGGERED</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-secondary small">{{ analysis.historical_warnings }}</div>
+                    </div>
+                </div>
+
+                <!-- Flagged Issues -->
+                {% if issues %}
+                <h6 class="fw-bold text-dark mb-2">Detailed Risk Flag List</h6>
+                <div class="p-3 bg-danger-subtle text-danger rounded-3 mb-4 border-start border-danger border-4">
+                    <ul class="m-0 ps-3 small">
+                        {% for issue in issues %}
+                        <li class="mb-1"><strong>{{ issue }}</strong></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <!-- AI Detailed Explanation -->
+                <h6 class="fw-bold text-dark mb-2">AI Auditor Summary Explanation</h6>
+                <div class="p-3 bg-light rounded-3 text-secondary small" style="line-height: 1.6;">
+                    {{ analysis.ai_reason }}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AI Chatbot Section Embedded -->
+    <div class="glass-panel p-4 mt-4 mb-4">
+        <h5 class="fw-bold mb-4 text-dark d-flex align-items-center justify-content-between">
+            <span><i class="fa-solid fa-robot text-primary me-2"></i>AI Forensic Claim Investigator Assistant</span>
+            <button id="clearChatBtn" class="btn btn-outline-secondary btn-sm rounded-3"><i class="fa-solid fa-eraser me-1"></i>Clear History</button>
+        </h5>
+        
+        <input type="hidden" id="activeClaimId" value="{{ claim.claim_id }}">
+        
+        <div class="chat-window">
+            <div class="chat-header">
+                <div class="avatar" style="width: 32px; height: 32px; font-size: 14px;">AI</div>
+                <div>
+                    <div class="fw-bold" style="font-size: 14px;">Claim #{{ claim.claim_id }} Assistant</div>
+                    <div class="small" style="font-size: 11px; opacity: 0.85;">Conversational Claim Audit Specialist</div>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- Initial Bot Message -->
+                <div class="chat-bubble model">
+                    Hello! I'm MediClaim AI assistant. I have reviewed this claim for patient <strong>{{ claim.patient_name }}</strong>. Ask me anything about this medical claim, suspicious billing patterns, standard treatment cost comparisons, or key fraud concerns.
+                </div>
+                
+                <!-- Chat History Render -->
+                {% for message in chat_history %}
+                    <div class="chat-bubble {{ 'user' if message.role == 'user' else 'model' }}">
+                        {{ message.content | safe }}
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <form id="chatForm" class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Type your query (e.g. 'Why is this claim risky?', 'Explain duplicate details')..." required>
+                <button type="submit" class="btn btn-primary d-flex align-items-center justify-content-center rounded-3" style="width: 45px; height: 45px; padding: 0;">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

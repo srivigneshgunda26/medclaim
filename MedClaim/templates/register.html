@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - MediClaim AI</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+
+    <div class="auth-card glass-panel text-center" style="max-width: 500px;">
+        <!-- Logo -->
+        <div class="logo-icon mx-auto mb-3" style="width: 60px; height: 60px; font-size: 32px; border-radius: 16px;">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <h2 class="fw-bold mb-1" style="color: var(--text-main);">Create Account</h2>
+        <p class="text-muted mb-4 fs-6">MediClaim AI Secure Portal Registration</p>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show text-start py-2 px-3 mb-3 border-0 rounded-3" style="font-size: 13px;" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.6rem 0.6rem;"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Form -->
+        <form action="{{ url_for('register') }}" method="POST" class="text-start">
+            <div class="mb-3">
+                <label for="name" class="form-label fw-semibold text-secondary" style="font-size: 13px;">FULL NAME</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 border-secondary-subtle" style="border-radius: 10px 0 0 10px;"><i class="fa-solid fa-user text-muted"></i></span>
+                    <input type="text" name="name" id="name" class="form-control border-start-0 border-secondary-subtle" placeholder="Amit Sharma" style="border-radius: 0 10px 10px 0; padding: 10px;" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold text-secondary" style="font-size: 13px;">OFFICIAL EMAIL</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 border-secondary-subtle" style="border-radius: 10px 0 0 10px;"><i class="fa-solid fa-envelope text-muted"></i></span>
+                    <input type="email" name="email" id="email" class="form-control border-start-0 border-secondary-subtle" placeholder="name@mediclaim.ai" style="border-radius: 0 10px 10px 0; padding: 10px;" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="role" class="form-label fw-semibold text-secondary" style="font-size: 13px;">PLATFORM ROLE</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 border-secondary-subtle" style="border-radius: 10px 0 0 10px;"><i class="fa-solid fa-id-card text-muted"></i></span>
+                    <select name="role" id="role" class="form-select border-start-0 border-secondary-subtle" style="border-radius: 0 10px 10px 0; padding: 10px; font-weight: 500;" required>
+                        <option value="admin">Insurance Officer (Admin)</option>
+                        <option value="investigator">Claim Investigator</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="password" class="form-label fw-semibold text-secondary" style="font-size: 13px;">PASSWORD</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 border-secondary-subtle" style="border-radius: 10px 0 0 10px;"><i class="fa-solid fa-lock text-muted"></i></span>
+                    <input type="password" name="password" id="password" class="form-control border-start-0 border-secondary-subtle" placeholder="••••••••" style="border-radius: 0 10px 10px 0; padding: 10px;" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 mb-3 fw-semibold">
+                Create Account <i class="fa-solid fa-user-plus ms-2"></i>
+            </button>
+        </form>
+
+        <p class="text-muted mt-2 mb-0" style="font-size: 14px;">
+            Already have an account? <a href="{{ url_for('login') }}" class="text-decoration-none fw-semibold text-primary">Login Here</a>
+        </p>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+</body>
+</html>

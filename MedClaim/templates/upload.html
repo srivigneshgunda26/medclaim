@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Medical Claim - MediClaim AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-title">
+            <h1>AI Cognitive Claim Ingestion</h1>
+            <p>Ingest medical invoices, clinical bills, and insurance claims for neural auditing via the Gemini Cognitive Core.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary rounded-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="glass-panel p-5 text-center">
+                <h4 class="fw-bold mb-3">Neural Claim Intake Node</h4>
+                <p class="text-muted mb-5">Our large multimodal models will parse unstructured line-items, calculate regional billing standard deviances, cross-reference historical patient graphs, and output a Bayesian fraud probability score instantly.</p>
+                
+                <!-- Upload Dropzone Form -->
+                <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                    <div id="dropzone" class="upload-zone">
+                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                        <h5 class="fw-bold text-dark mb-2">Drag & Drop Invoices for Neural Processing</h5>
+                        <p class="text-secondary mb-4" style="font-size: 14px;">or click here to browse files on your computer</p>
+                        
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <span class="badge bg-light text-secondary border px-3 py-2 rounded-3"><i class="fa-regular fa-file-pdf text-danger me-1"></i> PDF Bills</span>
+                            <span class="badge bg-light text-secondary border px-3 py-2 rounded-3"><i class="fa-regular fa-file-image text-primary me-1"></i> JPG/PNG Invoices</span>
+                        </div>
+                        
+                        <!-- Hidden Input -->
+                        <input type="file" id="fileInput" name="file" accept=".pdf,.png,.jpg,.jpeg" style="display: none;">
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Scanner Loader Overlay -->
+    <div id="loaderOverlay" class="loader-overlay">
+        <div class="scanner-box">
+            <div class="scanner-line"></div>
+            <!-- Icon/Visual Inside Scanner -->
+            <div class="h-100 w-100 d-flex align-items-center justify-content-center" style="font-size: 56px; color: rgba(2,132,199,0.15);">
+                <i class="fa-solid fa-file-invoice-dollar animate-pulse"></i>
+            </div>
+        </div>
+        <h4 class="fw-bold text-dark mb-2" id="loaderTitle">Analyzing Claims Document</h4>
+        <p class="text-secondary text-center px-4" id="loaderMessage" style="max-width: 400px;">Initializing Gemini AI parser and reading invoice line items...</p>
+        <div class="spinner-border text-primary mt-2" role="status" style="width: 2.5rem; height: 2.5rem; border-width: 3px;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const loaderTitle = document.getElementById('loaderTitle');
+        const loaderMessage = document.getElementById('loaderMessage');
+
+        const messages = [
+            { title: "Reading Receipt Data", msg: "Scanning invoice PDF and extracting patient metadata..." },
+            { title: "Itemizing Bill Details", msg: "Extracting surgery codes, lab tests, medicines, and room rates..." },
+            { title: "Verifying Cost Ranges", msg: "Comparing treatment rates with typical regional medical schedules..." },
+            { title: "Auditing Billing Items", msg: "Checking for duplicate line-item charges and double billing..." },
+            { title: "Checking Patient History", msg: "Cross-referencing historical claims list for fraud pattern matches..." },
+            { title: "Compiling Risk Score", msg: "Generating final report and claim approval recommendations..." }
+        ];
+
+        let index = 0;
+        
+        // Change messages progressively to give a highly professional, responsive feel
+        setInterval(() => {
+            if (document.getElementById('loaderOverlay').classList.contains('active')) {
+                if (index < messages.length) {
+                    loaderTitle.textContent = messages[index].title;
+                    loaderMessage.textContent = messages[index].msg;
+                    index++;
+                }
+            }
+        }, 3000);
+    });
+</script>
+{% endblock %}
